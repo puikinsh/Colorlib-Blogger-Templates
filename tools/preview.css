@@ -1,0 +1,44 @@
+/* Only the static gallery includes these controls. */
+.preview-bar {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  flex-wrap:wrap;
+  padding:8px;
+  color:#18181b;
+  background:#fff;
+  border-bottom:1px solid #e4e4e7;
+  font:500 14px/1.4 system-ui,sans-serif;
+}
+.preview-bar a,.preview-bar button,.preview-device button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  padding:6px 11px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  font:inherit;
+  letter-spacing:normal;
+  text-decoration:none;
+  color:inherit;
+  cursor:pointer;
+}
+.preview-bar strong {padding:0 12px;border-right:1px solid #e4e4e7}
+.preview-bar a:hover,.preview-bar button:hover,.preview-device button:hover {background:#f4f4f5;color:#18181b}
+.preview-bar .preview-download {background:#18181b;color:white}
+.preview-bar .preview-download:hover {background:#3f3f46;color:white}
+.preview-bar :focus-visible,.preview-device :focus-visible {outline:2px solid #2563eb;outline-offset:1px}
+.preview-device {margin:auto;padding:0;border:1px solid #ccc;border-radius:16px;box-shadow:0 16px 70px #0003;background:white;color:#18181b;font:500 14px system-ui}
+.preview-device::backdrop {background:#18181b99}
+.preview-device form {display:flex;align-items:center;justify-content:space-between;padding:6px 12px}
+.preview-device iframe {display:block;max-width:none;border:0;width:375px;height:min(800px,75vh)}
+.preview-bar [hidden],.preview-bar[hidden],.cl-card[hidden],.cl-feed[hidden] {display:none!important}
+@media(max-width:600px){
+  .preview-bar {font-size:13px;gap:2px}
+  .preview-bar strong,.preview-bar .preview-phone {display:none}
+  .preview-bar a,.preview-bar button {padding:5px 7px}
+}
+@media print {.preview-bar,.preview-device {display:none}}

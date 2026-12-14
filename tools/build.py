@@ -57,12 +57,30 @@ def header(c,listing=True):
 def feed(c,posts):
     return '<section aria-labelledby="feed-heading" class="cl-feed" id="post-feed"><div class="cl-section-heading"><div><p class="cl-kicker">'+escape(c['feed_kicker'])+'</p><h2 id="feed-heading">'+escape(c['feed_title'])+'</h2></div><span class="cl-small">'+escape(c['feed_note'])+'</span></div><div class="cl-post-grid">'+''.join(card(c,p) for p in posts)+'</div></section>'
 
-def page_html(c,title,content,css,runtime,listing=True,schema=None):
+PREVIEW_BASE='https://puikinsh.github.io/Colorlib-Blogger-Templates/'
+GUIDE_BASE='https://github.com/puikinsh/Colorlib-Blogger-Templates/blob/codex/collection-preview/themes/'
+
+def preview_controls(c):
+    guide=GUIDE_BASE+c['slug']+'/README.md'
+    return f"""<nav class="preview-bar" aria-label="Template preview">
+      <strong>{escape(c['name'])}</strong>
+      <a href="{PREVIEW_BASE}lab/">All templates</a>
+      <button class="preview-phone" type="button" aria-haspopup="dialog" hidden>Mobile view</button>
+      <a href="{guide}#installation">Docs</a>
+      <a class="preview-download" href="{guide}#download">Download ↓</a>
+      <button type="button" aria-label="Hide preview bar" data-dismiss hidden>✕</button>
+    </nav>
+    <dialog class="preview-device" aria-label="Mobile preview">
+      <form method="dialog">Mobile · 375px <button>Close ✕</button></form>
+    </dialog>"""
+
+def page_html(c,title,content,css,runtime,listing=True,schema=None,noindex=False):
     asset_version=hashlib.sha256((css+runtime+(ROOT/'tools/art.py').read_text()).encode()).hexdigest()[:12]
-    web={'@context':'https://schema.org','@type':'WebSite','name':c['name'],'url':'https://example.com/'}
+    web={'@context':'https://schema.org','@type':'WebSite','name':c['name'],'url':PREVIEW_BASE+c['slug']+'/'}
     jsonld='<script type="application/ld+json">'+json.dumps(web).replace('<','\\u003c')+'</script>'
     if schema:jsonld+='<script type="application/ld+json">'+json.dumps(schema).replace('<','\\u003c')+'</script>'
-    html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' — '+c['name']+'</title><meta name="description" content="'+escape(c['intro'],quote=True)+'"><link rel="stylesheet" href="assets/theme.css?v='+asset_version+'">'+jsonld+'</head><body class="theme-'+c['slug']+'"><a class="cl-skip" href="#main-content">Skip to content</a><div class="cl-shell">'+header(c,listing)+'<main id="main-content" tabindex="-1">'+content+'</main><footer class="cl-footer"><div><a class="cl-footer-brand" href="index.html">'+c['name']+'</a><p>'+escape(c['footer_copy'])+'</p></div><p>© <span data-current-year>2026</span> · Theme by <a href="https://colorlib.com/">Colorlib</a></p></footer></div><script src="assets/runtime.js?v='+asset_version+'" defer></script></body></html>'
+    if noindex:jsonld+='<meta name="robots" content="noindex">'
+    html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' — '+c['name']+'</title><meta name="description" content="'+escape(c['intro'],quote=True)+'"><link rel="stylesheet" href="assets/theme.css?v='+asset_version+'">'+jsonld+'</head><body class="theme-'+c['slug']+'"><a class="cl-skip" href="#main-content">Skip to content</a>'+preview_controls(c)+'<div class="cl-shell">'+header(c,listing)+'<main id="main-content" tabindex="-1">'+content+'</main><footer class="cl-footer"><div><a class="cl-footer-brand" href="index.html">'+c['name']+'</a><p>'+escape(c['footer_copy'])+'</p></div><p>© <span data-current-year>2026</span> · Theme by <a href="https://colorlib.com/">Colorlib</a></p></footer></div><script src="assets/runtime.js?v='+asset_version+'" defer></script></body></html>'
 
     return re.sub(r'(src="assets/cover-[^"]+\.svg)"',lambda m:m[1]+'?v='+asset_version+'"',html)
 
@@ -80,22 +98,26 @@ def preview(c,posts,dest,css,runtime):
     home=compose_home(c,featured(c,first))
     home=preview_topic_links(home).replace(ASSET_BASE+'/'+c['slug']+'/', 'assets/')
     homepage=welcome+home+feed(c,posts[1:7])+nav()+showcase(c,'assets')
-    pages={'index.html':('Home',homepage,True),'page-2.html':('More stories',feed(c,posts[7:])+nav(2),True),'label.html':(c['topics'][0],'<p class="cl-status">Stories in '+escape(c['topics'][0])+'</p>'+feed(c,[p for p in posts if p['label']==c['topics'][0]])+nav(),True),'search.html':('Search results','<p class="cl-status">Search results · demonstration view</p>'+feed(c,posts[:3])+nav(),True),'empty.html':('No stories','<section class="cl-empty"><h2>No stories here yet.</h2><p>Choose another topic or return to the home page.</p><a href="index.html">Browse all stories</a></section>',True),'404.html':('Not found','<section class="cl-empty"><p class="cl-kicker">A small detour</p><h1>This page has moved on.</h1><p>Try the search above, or return to the latest stories.</p><a class="cl-button" href="index.html">Back to the journal</a></section>',False)}
+    pages={'index.html':('Home',homepage,True),'page-2.html':('More stories',feed(c,posts[7:])+nav(2),True),'empty.html':('No stories','<section class="cl-empty"><h2>No stories here yet.</h2><p>Choose another topic or return to the home page.</p><a href="index.html">Browse all stories</a></section>',True),'404.html':('Not found','<section class="cl-empty"><p class="cl-kicker">A small detour</p><h1>This page has moved on.</h1><p>Try the search above, or return to the latest stories.</p><a class="cl-button" href="index.html">Back to the journal</a></section>',False)}
+    pages['label.html']=('Explore','<p class="cl-status">All topics</p>'+feed(c,posts),True)
+    pages['search.html']=('Search results','<p class="cl-status" data-results role="status">Browse all stories</p>'+feed(c,posts),True)
     media='<article class="cl-article"><header class="cl-article-header"><h1>Media validation fixtures</h1><p>Public provider examples, not recordings owned by this demonstration theme. No player loads before activation.</p></header><div class="cl-reading-layout"><aside class="cl-toc" hidden></aside><div class="cl-prose"><h2>YouTube sample</h2><p>Loading connects to YouTube. Playback may require another Play activation inside the player.</p><div class="cl-video"><button type="button" data-video-src="https://www.youtube-nocookie.com/embed/M7lc1UVf-VE" data-video-title="YouTube official iframe example">Load YouTube sample</button></div><h2>Vimeo sample</h2><p>Loading connects to Vimeo. Use its Play control to start playback.</p><div class="cl-video"><button type="button" data-video-src="https://player.vimeo.com/video/76979871" data-video-title="Vimeo official SDK example">Load Vimeo sample</button></div><h2>Invalid destination</h2><button type="button" data-video-src="https://example.invalid/video">Check invalid video link</button><p>Expect an announced error without a player or provider request.</p><h2>Validation limits</h2><p>Check captions, transcript accuracy and rights against your own recording. A visible iframe is not proof of playback or audible sound. This fixture is a static preview, not a Blogger import test.</p></div></div></article>'
     media=media.replace('<h2>YouTube sample</h2>',(ROOT/'docs/fixtures/audio-samples.html').read_text()+'<h2>YouTube sample</h2>')
     pages['media.html']=('Media validation',media,False)
     for topic in dict.fromkeys(c['topics']+[post['label'] for post in posts]):
         pages[label_path(topic)]=(topic,'<p class="cl-status">Stories in '+escape(topic)+'</p>'+feed(c,[p for p in posts if p['label']==topic])+'<nav aria-label="Post navigation" class="cl-pager" id="blog-pager"><a href="index.html">Home</a></nav>',True)
-    for filename,(title,html,listing) in pages.items():(dest/filename).write_text(page_html(c,title,html,css,runtime,listing))
+    for filename,(title,html,listing) in pages.items():(dest/filename).write_text(page_html(c,title,html,css,runtime,listing,noindex=filename in {'media.html','empty.html','404.html','search.html'}))
     for p in posts:
         html=body(c,p,'assets/'+media_name(c,p['index']))
-        article='<article class="cl-article" data-author="Colorlib Demo Editor" data-canonical="https://example.com/'+post_path(p)+'"><header class="cl-article-header"><a class="cl-back-link" href="index.html">← All stories</a><div class="cl-tags"><a href="label.html">'+escape(p['label'])+'</a></div><h1>'+escape(p['title'])+'</h1><p class="cl-byline">By Colorlib Demo Editor · <time datetime="2026-10-25T10:00:00Z">25 October 2026</time></p></header><div class="cl-reading-layout"><aside class="cl-toc" aria-label="On this page" hidden></aside><div class="cl-prose post-body">'+html+'</div></div><footer class="cl-article-footer"><p>Continue exploring</p><div class="cl-tags"><a href="label.html">'+escape(p['label'])+'</a></div></footer>'+nav()+'</article>'
-        schema={'@context':'https://schema.org','@type':'BlogPosting','headline':p['title'],'datePublished':'2026-10-25T10:00:00Z','author':{'@type':'Person','name':'Colorlib Demo Editor'},'mainEntityOfPage':{'@type':'WebPage','@id':'https://example.com/'+post_path(p)}}
-        (dest/('article.html' if p['index']==1 else f'article-{p["index"]:02d}.html')).write_text(page_html(c,p['title'],article,css,runtime,False,schema))
+        filename='article.html' if p['index']==1 else f'article-{p["index"]:02d}.html'
+        canonical=PREVIEW_BASE+c['slug']+'/'+filename
+        article='<article class="cl-article" data-author="Colorlib Demo Editor" data-canonical="'+canonical+'"><header class="cl-article-header"><a class="cl-back-link" href="index.html">← All stories</a><div class="cl-tags"><a href="'+label_path(p["label"])+'">'+escape(p['label'])+'</a></div><h1>'+escape(p['title'])+'</h1><p class="cl-byline">By Colorlib Demo Editor · <time datetime="2026-10-25T10:00:00Z">25 October 2026</time></p></header><div class="cl-reading-layout"><aside class="cl-toc" aria-label="On this page" hidden></aside><div class="cl-prose post-body">'+html+'</div></div><footer class="cl-article-footer"><p>Continue exploring</p><div class="cl-tags"><a href="'+label_path(p["label"])+'">'+escape(p['label'])+'</a></div></footer>'+nav()+'</article>'
+        schema={'@context':'https://schema.org','@type':'BlogPosting','headline':p['title'],'datePublished':'2026-10-25T10:00:00Z','author':{'@type':'Person','name':'Colorlib Demo Editor'},'mainEntityOfPage':{'@type':'WebPage','@id':canonical}}
+        (dest/filename).write_text(page_html(c,p['title'],article,css,runtime,False,schema))
     about='<article class="cl-article"><header class="cl-article-header"><h1>About this journal</h1></header><div class="cl-reading-layout"><aside class="cl-toc" hidden></aside><div class="cl-prose"><p>'+escape(c['intro'])+'</p><h2>Made for a useful story</h2><p>This is an original Colorlib Blogger theme demonstration. Replace the example author, pages and content with your own before publishing a real site.</p><h2>Contact & credits</h2><p>Use your own contact details or a Blogger Contact Form gadget. All vector illustrations in this package were created for the collection.</p></div></div></article>'
     (dest/'page.html').write_text(page_html(c,'About this journal',about,css,runtime,False))
     devices=''.join('<section><h2>'+str(width)+'px</h2><iframe title="'+escape(c['name'])+' home at '+str(width)+' pixels" src="index.html" style="width:'+str(width)+'px;height:820px"></iframe></section>' for width in [320,375,768])
-    (dest/'responsive.html').write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(c['name'])+' responsive review</title><style>body{margin:24px;font:16px system-ui;background:#e8e8e8;color:#222}main{display:flex;gap:24px;align-items:start}h1{font-size:24px}h2{font-size:16px}iframe{border:1px solid #aaa;background:white}</style></head><body><h1>'+escape(c['name'])+' · responsive review</h1><p>Real page layouts at fixed viewport widths. Each panel scrolls independently.</p><main>'+devices+'</main></body></html>')
+    (dest/'responsive.html').write_text('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>'+escape(c['name'])+' responsive review</title><style>body{margin:24px;font:16px system-ui;background:#e8e8e8;color:#222}main{display:flex;gap:24px;align-items:start}h1{font-size:24px}h2{font-size:16px}iframe{border:1px solid #aaa;background:white}</style></head><body><h1>'+escape(c['name'])+' · responsive review</h1><p>Real page layouts at fixed viewport widths. Each panel scrolls independently.</p><main>'+devices+'</main></body></html>')
 
 
 def demo_export(c,posts,dest):
@@ -166,6 +188,8 @@ def build_one(c):
     ET.fromstring(xml)
     (dest/(c['name']+'-Blogger-Template.xml')).write_text(xml)
     preview_css=':root{--accent:'+c['accent']+';--paper:'+c['paper']+';--ink:'+c['ink']+';--soft:'+c['soft']+';--heading:'+c['heading_font']+';--body:'+c['body_font']+'}\n'+core_css+'\n'+theme_css+'\n'+(ROOT/'core/print.css').read_text()
+    preview_css+='\n'+(ROOT/'tools/preview.css').read_text()
+    runtime+='\n'+(ROOT/'tools/preview.js').read_text()
     (assets/'theme.css').write_text(preview_css);(assets/'runtime.js').write_text(runtime)
     for p in posts:
         svg=cover(c,p['index']);(assets/f'cover-{p["index"]:02d}.svg').write_text(svg)

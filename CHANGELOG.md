@@ -6,6 +6,8 @@ Changes follow Keep a Changelog. Development previews have not been released as 
 
 ### Changed
 
+- Fixed article topic links and replaced sample search results with local story filtering across all twenty static previews. Added a mobile preview, catalog and exact GitHub guide links. Corrected preview structured data and excluded review fixtures from indexing. No Blogger XML changes.
+
 - Added a visual README catalog with twenty compact homepage screenshots and theme-specific download/install guides. Each guide identifies the exact release ZIP, theme XML and optional demo XML; the guide generator validates those filenames against staged packages. Kept developer/validation history in a separate guide and pointed Colorlib downloads to the matching guides or individual release pages. Frozen packages and runtime behavior are unchanged.
 
 - Retried release blockers November 10: all twenty in-app comment pairs passed (40/40); nine targeted Safari pairs passed (18/18), including every previously failing Safari theme. Accepted six more updated demo exports (144 photo-rich posts total), checked all 72 newly accepted stories at 320px, and retained Screen’s renewed import limit, a recovered Blogger 503 and remaining stable-release gates. Corrected stale README release/status claims and refreshed both hubs, release notes and the Colorlib listing; no theme runtime or frozen package changed.

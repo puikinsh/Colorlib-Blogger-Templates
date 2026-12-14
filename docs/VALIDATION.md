@@ -1,6 +1,12 @@
 # Development validation status
 
-## Current follow-up — November 10
+## Static gallery review — December 14, 2026
+
+All 240 preview articles now link both topic tags to a matching list containing the article. The gallery checks cover the theme-specific GitHub guides, public schema URLs and exclusion of review fixtures from indexing. Browser fixtures exercise search, the preview bar, narrow layouts and article controls across twenty themes. Search covers titles, summaries and topics. Empty queries show all twelve stories. Without JavaScript the list remains available.
+
+These are static gallery changes. Native Blogger search, installed themes and frozen preview.5 assets remain unchanged. See [release readiness](RELEASE-READINESS.md) for outstanding native checks.
+
+## Native follow-up — November 10
 
 All twenty in-app pairs passed (40/40 submissions); nine targeted Safari pairs passed (18/18), including all eight previously failing Safari themes. Six more photo-rich imports passed and 72 own-theme mobile cases passed. Twelve updated exports are accepted (144 photo-rich posts); eight remain pending after Screen hit Blogger’s import-frequency limit. Earlier failures and all remaining release gates are retained. [Current matrix, exact scope and evidence](RELEASE-FOLLOWUP-2026-11-10.md). Historical sections below keep their original dates and scope.
 
